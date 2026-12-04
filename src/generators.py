@@ -38,3 +38,22 @@ def transaction_descriptions(transactions: List[Dict[str, Any]]) -> Iterator[str
     for transaction in transactions:
         # Используем .get() для безопасности: если ключа нет — вернётся пустая строка
         yield transaction.get("description", "")
+
+
+def card_number_generator(start: int, end: int) -> Iterator[str]:
+    """
+    Генератор номеров банковских карт в формате XXXX XXXX XXXX XXXX.
+
+    :param start: Начальное значение диапазона (включительно).
+    :param end: Конечное значение диапазона (включительно).
+    :return: Итератор по строкам с номерами карт.
+    """
+    # Ограничиваем диапазон допустимыми значениями
+    min_val = max(1, start)
+    max_val = min(9999999999999, end)
+
+    for num in range(min_val, max_val + 1):
+        # Форматируем число как строку из 16 цифр с ведущими нулями
+        formatted = f"{num:016d}"
+        # Разбиваем на группы по 4 символа
+        yield f"{formatted[:4]} {formatted[4:8]} {formatted[8:12]} {formatted[12:]}"
