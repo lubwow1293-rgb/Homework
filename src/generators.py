@@ -1,4 +1,4 @@
-from typing import List, Dict, Any, Iterator
+from typing import Any, Dict, Iterator, List
 
 
 def filter_by_currency(transactions: List[Dict[str, Any]], currency_code: str) -> Iterator[Dict[str, Any]]:
@@ -26,3 +26,15 @@ def filter_by_currency(transactions: List[Dict[str, Any]], currency_code: str) -
         code = currency_info.get("code")
         if code == currency_code:
             yield transaction
+
+
+def transaction_descriptions(transactions: List[Dict[str, Any]]) -> Iterator[str]:
+    """
+    Генератор, который возвращает описание каждой операции по очереди.
+
+    :param transactions: Список словарей с данными о транзакциях.
+    :return: Итератор по описаниям операций.
+    """
+    for transaction in transactions:
+        # Используем .get() для безопасности: если ключа нет — вернётся пустая строка
+        yield transaction.get("description", "")
