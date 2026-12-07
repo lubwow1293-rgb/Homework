@@ -20,7 +20,6 @@ test_data = [
 
 # Фикстуры
 
-
 @pytest.fixture
 def sample_data() -> List[Dict[str, Any]]:
     """Фикстура с тестовыми данными."""
@@ -54,21 +53,21 @@ def no_date_data() -> List[Dict[str, Any]]:
 @pytest.fixture
 def same_date_data() -> List[Dict[str, Any]]:
     """Фикстура с элементами с одинаковой датой."""
-    return [{"id": 1, "date": "2024-01-01"}, {"id": 2, "date": "2024-01-01"}, {"id": 3, "date": "2024-01-01"}]
+    return [
+        {"id": 1, "date": "2024-01-01"},
+        {"id": 2, "date": "2024-01-01"},
+        {"id": 3, "date": "2024-01-01"}
+    ]
 
 
 # Тесты для filter_by_state
 
-
-@pytest.mark.parametrize(
-    "state, expected_ids",
-    [
-        ("EXECUTED", [1, 3, 5, 7]),
-        ("PENDING", [2, 6]),
-        ("CANCELLED", [4]),
-        ("UNKNOWN", []),
-    ],
-)
+@pytest.mark.parametrize("state, expected_ids", [
+    ("EXECUTED", [1, 3, 5, 7]),
+    ("PENDING", [2, 6]),
+    ("CANCELLED", [4]),
+    ("UNKNOWN", []),
+])
 def test_filter_by_state_various_state(sample_data: List[Dict[str, Any]], state: str, expected_ids: List[int]) -> None:
     """Проверка фильтрации по разным значениям state."""
     result = filter_by_state(sample_data, state)
@@ -105,14 +104,10 @@ def test_filter_by_state_no_state_key(no_state_data: List[Dict[str, Any]]) -> No
 
 # Тесты для sort_by_date
 
-
-@pytest.mark.parametrize(
-    "descending, expected_order",
-    [
-        (True, [8, 6, 3, 1, 2, 4, 5, 7, 9]),
-        (False, [7, 9, 5, 4, 2, 1, 3, 6, 8]),
-    ],
-)
+@pytest.mark.parametrize("descending, expected_order", [
+    (True, [8, 6, 3, 1, 2, 4, 5, 7, 9]),
+    (False, [7, 9, 5, 4, 2, 1, 3, 6, 8]),
+])
 def test_sort_by_date_various_orders(
     sample_data: List[Dict[str, Any]],
     descending: bool,

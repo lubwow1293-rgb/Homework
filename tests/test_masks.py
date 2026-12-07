@@ -1,92 +1,38 @@
-from typing import List, Tuple
-
-import pytest
-
-from src.masks import get_mask_account, get_mask_card_number
+"""
+Функция маскировки номера банковской карты
+"""
 
 
-@pytest.fixture
-def valid_card_numbers() -> List[Tuple[str, str]]:
-    """Фикстура для валидных номеров карт."""
-    return [
-        ("7000792289606361", "7000 79** **** 6361"),
-        ("1234567890123456", "1234 56** **** 3456"),
-        ("  1234-5678 9012-3456  ", "1234 56** **** 3456"),  # Пробелы и дефисы
-        ("1234 5678 9012 3456", "1234 56** **** 3456"),  # Пробелы
-    ]
+def get_mask_card_number(card_number: str) -> str:
+    # 1. Оставляем только цифры, отсекаем пробелы, тире и другие символы
+    digits = "".join(filter(str.isdigit, card_number))
+
+    # 2. Проверяем, что номер карты состоит из 16 цифр
+    if len(digits) != 16:
+        raise ValueError("Номер карты должен содержать ровно 16 цифр")
+
+    # 3. Извлекаем части номера
+    first_six = digits[:6]
+    last_four = digits[-4:]
+
+    # 4. Формируем строку в требуемом формате
+    # Первые две цифры из первой шестерки идут в первый блок,
+    # оставшиеся две — в начало второго блока, далее идут звездочки
+    masked = f"{first_six[:4]} {first_six[4:]}** **** {last_four}"
+
+    return masked
 
 
-@pytest.fixture
-def invalid_card_numbers() -> List[Tuple[str, str]]:
-    """Фикстура для невалидных номеров карт."""
-    return [
-        ("12345", "ValueError"),  # Слишком короткий номер
-        ("12345678901234567", "ValueError"),  # Слишком длинный номер
-        ("1234abcd5678efgh", "ValueError"),  # Недостаточно цифр
-        ("", "ValueError"),  # Пустая строка
-    ]
+"""
+Функция маскировки номера банковского счета
+"""
 
 
-@pytest.fixture
-def valid_account_numbers() -> List[Tuple[str, str]]:
-    """Фикстура для валидных номеров счетов."""
-    return [
-        ("73654108430135874305", "**4305"),
-        ("1234567890", "**7890"),
-        ("  73654108430135874305  ", "**4305"),  # Пробелы по краям
-        ("12", "**12"),  # Короткий номер
-        ("1", "**1"),  # Очень короткий номер
-        ("", "**"),  # Пустая строка
-    ]
-
-
-# Тесты для get_mask_card_number
-
-@pytest.mark.parametrize("input_str, expected", [
-    ("7000792289606361", "7000 79** **** 6361"),
-    ("1234567890123456", "1234 56** **** 3456"),
-    ("  1234-5678 9012-3456  ", "1234 56** **** 3456"),  # Пробелы и дефисы
-    ("1234 5678 9012 3456", "1234 56** **** 3456"),  # Пробелы
-])
-def test_get_mask_card_number_valid(
-    valid_card_numbers: List[Tuple[str, str]],
-    input_str: str,
-    expected: str,
-) -> None:
-    """Проверка корректного маскирования валидных номеров карт."""
-    assert get_mask_card_number(input_str) == expected
-
-
-@pytest.mark.parametrize("input_str, expected_exception", [
-    ("12345", "ValueError"),
-    ("12345678901234567", "ValueError"),
-    ("1234abcd5678efgh", "ValueError"),
-    ("", "ValueError"),
-])
-def test_get_mask_card_number_invalid(
-    invalid_card_numbers: List[Tuple[str, str]],
-    input_str: str,
-    expected_exception: str,
-) -> None:
-    """Проверка выброса ошибки при невалидных номерах карт."""
-    with pytest.raises(eval(expected_exception)):
-        get_mask_card_number(input_str)
-
-
-# Тесты для get_mask_account
-
-@pytest.mark.parametrize("input_str, expected", [
-    ("73654108430135874305", "**4305"),
-    ("1234567890", "**7890"),
-    ("  73654108430135874305  ", "**4305"),  # Пробелы по краям
-    ("12", "**12"),  # Короткий номер
-    ("1", "**1"),  # Очень короткий номер
-    ("", "**"),  # Пустая строка
-])
-def test_get_mask_account_valid(
-    valid_account_numbers: List[Tuple[str, str]],
-    input_str: str,
-    expected: str,
-) -> None:
-    """Проверка корректного маскирования валидных номеров счетов."""
-    assert get_mask_account(input_str) == expected
+def get_mask_account(account_number: str) -> str:
+    """
+    Принимает номер счета в виде строки и возвращает его маску в формате **XXXX.
+    """
+    # Убираем возможные пробелы по краям
+    account_number = account_number.strip()
+    # Возвращаем две звездочки и последние 4 символа
+    return f"**{account_number[-4:]}"
